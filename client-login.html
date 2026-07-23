@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Login | WiFiPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-wrapper { min-height: calc(100vh - var(--nav-height)); display: flex; }
+        .auth-left { flex: 1; display: flex; align-items: center; justify-content: center; padding: 3rem; background: var(--gradient-hero); position: relative; overflow: hidden; }
+        .auth-left .illustration { text-align: center; position: relative; z-index: 2; }
+        .auth-left .illustration .big-icon { font-size: 5rem; margin-bottom: 2rem; animation: float 3s ease-in-out infinite; }
+        .auth-left .illustration h1 { color: var(--accent); font-size: 2.5rem; margin-bottom: 1rem; }
+        .auth-left .illustration p { color: var(--text-dim); max-width: 340px; }
+        .auth-left .bg-shapes { position: absolute; inset: 0; overflow: hidden; }
+        .auth-left .bg-shapes span { position: absolute; border-radius: 50%; background: var(--accent); opacity: 0.04; animation: morph 8s ease-in-out infinite; }
+        .auth-left .bg-shapes span:nth-child(1) { width: 300px; height: 300px; top: -50px; left: -50px; }
+        .auth-left .bg-shapes span:nth-child(2) { width: 200px; height: 200px; bottom: 10%; right: 10%; animation-delay: 2s; }
+        .auth-left .bg-shapes span:nth-child(3) { width: 150px; height: 150px; top: 30%; right: 20%; animation-delay: 4s; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes morph { 0%, 100% { border-radius: 50%; transform: scale(1); } 50% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: scale(1.1); } }
+        .auth-right { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .auth-box { width: 100%; max-width: 400px; padding: 2.5rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        .auth-box h2 { text-align: center; margin-bottom: 2rem; font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, var(--text-primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .toggle-link { text-align: center; margin-top: 1.5rem; color: var(--text-dim); font-size: 0.9rem; }
+        .toggle-link span { color: var(--accent); cursor: pointer; text-decoration: underline; }
+        .forgot-link { text-align: right; margin-top: 0.5rem; }
+        .forgot-link a { color: var(--text-muted); font-size: 0.85rem; text-decoration: none; }
+        .forgot-link a:hover { color: var(--accent); }
+        .terms-note { text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.75rem; }
+        .terms-note a { color: var(--accent); text-decoration: none; }
+        @media (max-width: 768px) { .auth-wrapper { flex-direction: column; } .auth-left { display: none; } }
+    </style>
+</head>
+<body>
+    <script src="js/nav.js"></script>
+    <div class="auth-wrapper">
+        <div class="auth-left">
+            <div class="bg-shapes"><span></span><span></span><span></span></div>
+            <div class="illustration">
+                <div class="big-icon" style="color:var(--accent);filter:drop-shadow(0 0 15px var(--accent-glow));">
+                    <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                        <path d="M8.58 16.14a6 6 0 0 1 6.84 0"></path>
+                        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                    </svg>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Connect with our premium support team and get your issues resolved in minutes.</p>
+                <ul class="auth-features">
+                    <li>Track your support requests live</li>
+                    <li>Schedule a Google Meet with an engineer</li>
+                    <li>Get notified when your issue is resolved</li>
+                    <li>Secure, encrypted client portal</li>
+                </ul>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-box glass-card">
+                <h2 id="formTitle">Client Login</h2>
+                <p class="auth-subtitle" id="formSubtitle">Welcome back — sign in to your account</p>
+                <form id="authForm">
+                    <div class="form-group has-icon" id="nameGroup" style="display:none;">
+                        <label for="fullName">Full Name</label>
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="fullName" placeholder="John Doe" autocomplete="name">
+                    </div>
+                    <div class="form-group has-icon" id="phoneGroup" style="display:none;">
+                        <label for="phone">Phone Number</label>
+                        <span class="input-icon">📞</span>
+                        <input type="tel" id="phone" placeholder="+1 555 123 4567" autocomplete="tel">
+                    </div>
+                    <div class="form-group has-icon">
+                        <label for="email">Email Address</label>
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="email" required placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div class="form-group has-icon">
+                        <label for="password">Password</label>
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <div class="forgot-link"><a href="#">Forgot password?</a></div>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%; margin-top:1rem;">Sign In →</button>
+                </form>
+                <div id="msg" style="margin-top:1rem;"></div>
+                <div class="divider">or</div>
+                <div class="toggle-link">
+                    <span id="toggleMode">Don't have an account? <b>Register</b></span>
+                </div>
+                <div class="terms-note">By continuing, you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/premium.js"></script>
+    <script>
+        const API = 'api.php?action=';
+        let mode = 'login';
+        const toggle = document.getElementById('toggleMode');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const nameGroup = document.getElementById('nameGroup');
+        const phoneGroup = document.getElementById('phoneGroup');
+        const form = document.getElementById('authForm');
+        const msgDiv = document.getElementById('msg');
+
+        toggle.addEventListener('click', () => {
+            msgDiv.innerHTML = '';
+            const subtitle = document.getElementById('formSubtitle');
+            if (mode === 'login') {
+                mode = 'register';
+                formTitle.textContent = 'Create Account';
+                if (subtitle) subtitle.textContent = 'Fill in your details to get started';
+                submitBtn.textContent = 'Create Account →';
+                nameGroup.style.display = 'block';
+                phoneGroup.style.display = 'block';
+                toggle.innerHTML = 'Already have an account? <b>Sign In</b>';
+            } else {
+                mode = 'login';
+                formTitle.textContent = 'Client Login';
+                if (subtitle) subtitle.textContent = 'Welcome back — sign in to your account';
+                submitBtn.textContent = 'Sign In →';
+                nameGroup.style.display = 'none';
+                phoneGroup.style.display = 'none';
+                toggle.innerHTML = "Don't have an account? <b>Register</b>";
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email    = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            if (!email || !password) { showToast('Email and password required', 'error'); return; }
+            const hideLoad = showLoading(mode === 'login' ? 'Signing in...' : 'Creating account...');
+            try {
+                let response;
+                if (mode === 'login') {
+                    response = await fetch(API + 'client_login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email, password}) });
+                } else {
+                    const fullName = document.getElementById('fullName').value.trim();
+                    const phone    = document.getElementById('phone').value.trim();
+                    if (!fullName || !phone) { showToast('All fields required', 'error'); hideLoad(); return; }
+                    response = await fetch(API + 'client_register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({full_name: fullName, email, phone, password}) });
+                }
+                const data = await response.json();
+                hideLoad();
+                if (data.success) {
+                    if (mode === 'login') { showToast('Welcome back!', 'success'); setTimeout(() => window.location.href = 'client-dashboard.html', 500); }
+                    else { showToast('Account created! You can now login.', 'success'); toggle.click(); }
+                } else { showToast(data.message, 'error'); }
+            } catch { hideLoad(); showToast('Network error', 'error'); }
+        });
+    </script>
+</body>
+</html>

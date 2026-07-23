@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | WiFiPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-wrapper { min-height: calc(100vh - var(--nav-height)); display: flex; }
+        .auth-left { flex: 1; display: flex; align-items: center; justify-content: center; padding: 3rem; background: var(--gradient-hero); position: relative; overflow: hidden; }
+        .auth-left .illustration { text-align: center; position: relative; z-index: 2; }
+        .auth-left .illustration .big-icon { font-size: 5rem; margin-bottom: 2rem; animation: float 3s ease-in-out infinite; }
+        .auth-left .illustration h1 { color: var(--accent); font-size: 2.5rem; margin-bottom: 1rem; }
+        .auth-left .illustration p { color: var(--text-dim); max-width: 340px; }
+        .auth-left .bg-shapes { position: absolute; inset: 0; overflow: hidden; }
+        .auth-left .bg-shapes span { position: absolute; border-radius: 50%; background: var(--accent); opacity: 0.04; animation: morph 8s ease-in-out infinite; }
+        .auth-left .bg-shapes span:nth-child(1) { width: 300px; height: 300px; top: -50px; left: -50px; }
+        .auth-left .bg-shapes span:nth-child(2) { width: 200px; height: 200px; bottom: 10%; right: 10%; animation-delay: 2s; }
+        .auth-left .bg-shapes span:nth-child(3) { width: 150px; height: 150px; top: 30%; right: 20%; animation-delay: 4s; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes morph { 0%, 100% { border-radius: 50%; transform: scale(1); } 50% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: scale(1.1); } }
+        .auth-right { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .auth-box { width: 100%; max-width: 400px; padding: 2.5rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        .auth-box h2 { text-align: center; margin-bottom: 2rem; font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, var(--text-primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        @media (max-width: 768px) { .auth-wrapper { flex-direction: column; } .auth-left { display: none; } }
+    </style>
+</head>
+<body>
+    <script src="js/nav.js"></script>
+    <div class="auth-wrapper">
+        <div class="auth-left">
+            <div class="bg-shapes"><span></span><span></span><span></span></div>
+            <div class="illustration">
+                <div class="big-icon" style="color:var(--accent);filter:drop-shadow(0 0 15px var(--accent-glow));">
+                    <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <h1>Admin Portal</h1>
+                <p>Secure access to manage support requests, availability, and client communications.</p>
+                <ul class="auth-features">
+                    <li>View and manage all support requests</li>
+                    <li>Toggle your availability in real time</li>
+                    <li>Schedule Google Meet sessions</li>
+                    <li>Search and filter by client name or status</li>
+                </ul>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-box glass-card">
+                <h2>Admin Login</h2>
+                <p class="auth-subtitle">Enter your credentials to continue</p>
+                <form id="loginForm">
+                    <div class="form-group has-icon">
+                        <label for="username">Username</label>
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="username" required placeholder="admin" autocomplete="username">
+                    </div>
+                    <div class="form-group has-icon">
+                        <label for="password">Password</label>
+                        <span class="input-icon">🔑</span>
+                        <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%; margin-top:1rem;">Sign In →</button>
+                </form>
+                <div id="msg" style="margin-top:1rem;"></div>
+                <div class="divider">or</div>
+                <div style="text-align:center;"><a href="index.html" style="color:var(--text-muted); font-size:0.88rem;">← Back to Home</a></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/premium.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            if (!username || !password) { showToast('Username and password required', 'error'); return; }
+            const hideLoad = showLoading('Signing in...');
+            try {
+                const data = await login(username, password);
+                hideLoad();
+                if (data.success) {
+                    showToast('Welcome, Admin!', 'success');
+                    setTimeout(() => window.location.href = 'admin-dashboard.html', 500);
+                } else {
+                    showToast(data.message || 'Invalid credentials', 'error');
+                }
+            } catch {
+                hideLoad();
+                showToast('Login failed', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

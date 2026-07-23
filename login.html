@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Wi‑Fi Support</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0a192f;
+            --bg-card: #112240;
+            --teal: #64ffda;
+            --gold: #ffd700;
+            --text-primary: #e6f1ff;
+            --text-dim: #8892b0;
+            --radius: 12px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+        }
+        body {
+            background: var(--bg-deep);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .auth-card {
+            background: var(--bg-card);
+            padding: 3rem 2.5rem;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+        h2 {
+            text-align: center;
+            color: var(--teal);
+            margin-bottom: 2rem;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dim);
+        }
+        input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(100,255,218,0.2);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--teal);
+        }
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--teal);
+            color: var(--bg-deep);
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 0.5rem;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .toggle-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-dim);
+            cursor: pointer;
+        }
+        .toggle-link span {
+            color: var(--teal);
+            text-decoration: underline;
+        }
+        #formMessage {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+    <h2 id="formTitle">Admin Login</h2>
+    <form id="authForm">
+        <div class="input-group" id="secretGroup" style="display:none;">
+            <label for="secret_key">Secret Key</label>
+            <input type="password" id="secret_key" name="secret_key">
+        </div>
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn" id="submitBtn">Login</button>
+    </form>
+    <div id="formMessage"></div>
+    <div class="toggle-link">
+        <span id="toggleMode">Create Admin Account</span>
+    </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+    // ===== MODE TOGGLE =====
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const secretGroup = document.getElementById('secretGroup');
+    const toggleMode = document.getElementById('toggleMode');
+    const form = document.getElementById('authForm');
+    const msgDiv = document.getElementById('formMessage');
+
+    let mode = 'login';
+
+    toggleMode.addEventListener('click', () => {
+        mode = mode === 'login' ? 'signup' : 'login';
+        if (mode === 'signup') {
+            formTitle.textContent = 'Create Admin Account';
+            submitBtn.textContent = 'Sign Up';
+            secretGroup.style.display = 'block';
+            toggleMode.innerHTML = 'Back to Login';
+        } else {
+            formTitle.textContent = 'Admin Login';
+            submitBtn.textContent = 'Login';
+            secretGroup.style.display = 'none';
+            toggleMode.innerHTML = 'Create Admin Account';
+        }
+        msgDiv.innerHTML = '';
+    });
+
+    // ===== FORM SUBMISSION =====
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const secret_key = document.getElementById('secret_key').value.trim();
+
+        if (!username || !password) {
+            msgDiv.innerHTML = '<span style="color:#ff5555;">All fields required.</span>';
+            return;
+        }
+
+        try {
+            if (mode === 'login') {
+                const data = await login(username, password);
+                if (data.success) {
+                    window.location.href = 'admin.html';
+                } else {
+                    msgDiv.innerHTML = `<span style="color:#ff5555;">${escapeHtml(data.message)}</span>`;
+                }
+            } else {
+                const data = await signup(username, password, secret_key);
+                if (data.success) {
+                    msgDiv.innerHTML = '<span style="color:#64ffda;">Account created! You can now login.</span>';
+                    // reset to login mode
+                    toggleMode.click();
+                } else {
+                    msgDiv.innerHTML = `<span style="color:#ff5555;">${escapeHtml(data.message)}</span>`;
+                }
+            }
+        } catch (err) {
+            msgDiv.innerHTML = '<span style="color:#ff5555;">Network error.</span>';
+        }
+    });
+</script>
+</body>
+</html>

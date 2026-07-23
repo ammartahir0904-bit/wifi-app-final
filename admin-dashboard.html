@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | WiFiPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-subtle); }
+        .dash-header h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, var(--text-primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .counters { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .counter { background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.9rem; }
+        .counter span { color: var(--accent); font-weight: 700; }
+        .search-bar input { width: 100%; max-width: 400px; }
+        .requests-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px,1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .request-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; transition: all 0.3s; }
+        .request-card:hover { border-color: var(--border-accent); box-shadow: var(--shadow-glow); transform: translateY(-2px); }
+        .action-area { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+        .small-input { padding: 0.5rem; background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex: 1; min-width: 120px; font-family: inherit; }
+        .action-btn { padding: 0.5rem 1rem; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .action-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+        .resolved-btn { background: #2ecc71; }
+        .delete-btn { background: #ef4444; color: #fff; }
+        .detail-row { margin: 0.5rem 0; color: var(--text-dim); font-size: 0.85rem; }
+        .detail-row strong { color: var(--text-primary); }
+        .toggle-description { color: var(--accent); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
+        .full-description { margin-top: 0.5rem; padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); font-size: 0.85rem; display: none; white-space: pre-wrap; color: var(--text-dim); }
+        .accent-link { color: var(--accent); text-decoration: none; }
+        .toggle-btn { padding: 0.6rem 1.5rem; border-radius: 50px; font-weight: 600; border: none; cursor: pointer; color: #fff; font-size: 0.85rem; }
+        .available { background: linear-gradient(135deg, var(--accent), var(--accent-hover)); }
+        .busy { background: var(--bg-elevated); color: var(--text-dim); border: 1px solid var(--border-subtle); }
+    </style>
+</head>
+<body>
+    <script src="js/nav.js"></script>
+    <div class="dash-layout">
+        <aside class="dash-sidebar">
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <div class="user-name">Admin</div>
+                <div class="user-email">admin@wifipro.com</div>
+            </div>
+            <a href="#" class="menu-item active">📊 Dashboard</a>
+            <a href="#" class="menu-item">📋 Requests</a>
+            <a href="#" class="menu-item">⚙️ Settings</a>
+            <a href="#" class="menu-item" id="logoutBtn" onclick="event.preventDefault();apiCall('admin_logout','POST',{}).then(()=>window.location.href='admin-login.html').catch(()=>window.location.href='admin-login.html');return false;">🚪 Logout</a>
+        </aside>
+        <main class="dash-main">
+            <div class="dash-header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <button id="availabilityBtn" class="toggle-btn available">Available</button>
+                    <span style="color:var(--text-muted); font-size:0.8rem;" id="lastUpdated"></span>
+                </div>
+            </div>
+            <div class="counters">
+                <div class="counter">
+                    <div class="counter-label">Pending</div>
+                    <div class="counter-val" id="countPending">0</div>
+                </div>
+                <div class="counter">
+                    <div class="counter-label">Scheduled</div>
+                    <div class="counter-val" id="countScheduled">0</div>
+                </div>
+                <div class="counter">
+                    <div class="counter-label">Resolved</div>
+                    <div class="counter-val" id="countResolved">0</div>
+                </div>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by name or status..." aria-label="Search requests">
+            </div>
+            <div class="requests-grid" id="requestsContainer"></div>
+        </main>
+    </div>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/premium.js"></script>
+</body>
+</html>

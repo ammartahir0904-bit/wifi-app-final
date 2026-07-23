@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Dashboard | WiFiPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-subtle); }
+        .dash-header h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, var(--text-primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .request-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; transition: all 0.3s; }
+        .request-card:hover { border-color: var(--border-accent); box-shadow: var(--shadow-glow); transform: translateX(3px); }
+        .status-pending { color: #fbbf24; font-weight: 600; }
+        .status-scheduled { color: #34d399; font-weight: 600; }
+        .status-resolved { color: #34d399; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <script src="js/nav.js"></script>
+    <div class="dash-layout">
+        <aside class="dash-sidebar">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-name" id="clientName">User</div>
+                <div class="user-email">client@email.com</div>
+            </div>
+            <a href="#" class="menu-item active">📋 My Requests</a>
+            <a href="contact.html" class="menu-item">✉️ New Request</a>
+            <a href="index.html" class="menu-item">🏠 Home</a>
+            <a href="#" class="menu-item" id="logoutBtn">🚪 Logout</a>
+        </aside>
+        <main class="dash-main">
+            <div class="dash-header">
+                <h1>My Support Requests</h1>
+                <a href="contact.html" class="btn btn-primary">+ New Request</a>
+            </div>
+            <div id="requestsList"></div>
+        </main>
+    </div>
+    <script src="js/utils.js"></script>
+    <script>
+        (async function() {
+            const hideLoading_ = showLoading('Loading your requests...');
+            const session = await apiCall('check_client_session', 'GET');
+            if (!session.logged_in) { hideLoading_(); window.location.href = 'client-login.html'; return; }
+            document.getElementById('clientName').textContent = session.client.full_name;
+            document.getElementById('userAvatar').textContent = session.client.full_name.charAt(0).toUpperCase();
+            if (session.client.email) document.querySelector('.user-email').textContent = session.client.email;
+            const reqData = await apiCall('get_my_requests', 'GET');
+            const container = document.getElementById('requestsList');
+            hideLoading_();
+            if (reqData.success) {
+                const requests = reqData.requests;
+                if (requests.length === 0) {
+                    container.innerHTML = '<div class="fade-in" style="text-align:center; padding:3rem;"><div style="font-size:3rem; margin-bottom:1rem;">📭</div><p style="color:var(--text-dim)">You have no support requests yet.</p></div>';
+                } else {
+                    container.innerHTML = requests.map(r => `
+                        <div class="request-card fade-in">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                                <strong style="color:var(--text-primary);">Issue #${r.id}</strong>
+                                <span class="status-${r.status}">${r.status.toUpperCase()}</span>
+                            </div>
+                            <p style="color:var(--text-dim); font-size:0.9rem; margin-bottom:1rem;">${escapeHtml(r.issue_description)}</p>
+                            <div style="display:flex; gap:1rem; flex-wrap:wrap; font-size:0.85rem; color:var(--text-dim);">
+                                ${r.google_meet_link ? `<a href="${escapeHtml(r.google_meet_link)}" target="_blank" class="accent-link">Join Meeting</a>` : (r.manual_schedule || '<span>Not scheduled</span>')}
+                                <span>•</span>
+                                <span>${new Date(r.created_at).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                    setTimeout(initScrollAnimations, 100);
+                }
+            }
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                const confirmed = await showConfirmModal('Logout', 'Are you sure you want to logout?', 'Logout', 'Cancel');
+                if (confirmed) { await apiCall('client_logout', 'POST'); window.location.href = 'index.html'; }
+            });
+        })();
+    </script>
+</body>
+</html>
