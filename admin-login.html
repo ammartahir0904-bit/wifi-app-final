@@ -63,6 +63,7 @@
                         <label for="password">Password</label>
                         <span class="input-icon">🔑</span>
                         <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+                        <button type="button" id="togglePassword" class="password-toggle" aria-label="Toggle password visibility" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);font-size:1.1rem;cursor:pointer;">👁️</button>
                     </div>
                     <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%; margin-top:1rem;">Sign In →</button>
                 </form>
@@ -77,6 +78,15 @@
     <script src="js/auth.js"></script>
     <script src="js/premium.js"></script>
     <script>
+        // Password visibility toggle
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+        });
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('username').value.trim();
@@ -92,9 +102,13 @@
                 } else {
                     showToast(data.message || 'Invalid credentials', 'error');
                 }
-            } catch {
+            } catch (err) {
                 hideLoad();
-                showToast('Login failed', 'error');
+                if (err.message && err.message.includes('429')) {
+                    showToast('Too many failed attempts. Please wait 15 minutes before trying again.', 'error');
+                } else {
+                    showToast('Login failed. Please check your connection and try again.', 'error');
+                }
             }
         });
     </script>

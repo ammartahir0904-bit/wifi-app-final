@@ -61,8 +61,8 @@
                     Avg. response &lt;30 min
                 </div>
                 <div class="badge" style="display:inline-flex;align-items:center;gap:0.4rem;">
-                    <span class="status-dot pulse" style="background:#ef4444;width:8px;height:8px;"></span>
-                    24/7 Emergency
+                    <span class="status-dot" style="background:#22c55e;width:8px;height:8px;"></span>
+                    Live Support
                 </div>
             </div>
 
@@ -82,7 +82,7 @@
             <h2>Submit a Support Request</h2>
             <p style="color:var(--text-dim); margin-bottom:1.5rem; font-size:0.9rem;">Log in first to link the request to your account. We'll respond within 30 minutes.</p>
             <form id="supportForm">
-                <div class="form-group"><label for="issue">Describe your issue *</label><textarea id="issue" rows="4" required placeholder="Please describe your Wi‑Fi problem..."></textarea></div>
+                <div class="form-group"><label for="issue">Describe your issue *</label><textarea id="issue" rows="4" required placeholder="Please describe your Wi‑Fi problem..."></textarea><div id="issueHelp" style="color:var(--text-muted);font-size:0.8rem;margin-top:0.3rem;"></div></div>
                 <div class="form-group"><label for="preferred_time">Preferred Meeting Time (optional)</label><input type="text" id="preferred_time" placeholder="e.g., tomorrow 3 PM"></div>
                 <button type="submit" class="btn btn-primary">Submit Request</button>
             </form>
@@ -92,18 +92,37 @@
 
     <script src="js/utils.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/premium.js"></script>
     <script>
         (async () => {
             const session = await apiCall('check_client_session', 'GET');
+            if (session.csrf_token) { setCsrfToken(session.csrf_token); }
             if (!session.logged_in) {
                 document.getElementById('formMessage').innerHTML = '<div class="badge">Please <a href="client-login.html" style="color:var(--accent)">log in</a> to submit a request.</div>';
                 return;
             }
+            const issueTextarea = document.getElementById('issue');
+            issueTextarea.addEventListener('input', () => {
+                const len = issueTextarea.value.length;
+                const msgEl = document.getElementById('issueHelp');
+                if (msgEl) {
+                    msgEl.textContent = len + '/2000 characters';
+                    msgEl.style.color = len > 1900 ? '#ef4444' : 'var(--text-muted)';
+                }
+            });
             document.getElementById('supportForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const issue = document.getElementById('issue').value.trim();
                 const pref = document.getElementById('preferred_time').value.trim();
-                if (!issue) return;
+                if (!issue) {
+                    showToast('Please describe your issue before submitting', 'error');
+                    issueTextarea.focus();
+                    return;
+                }
+                if (issue.length > 2000) {
+                    showToast('Issue description is too long (max 2000 characters)', 'error');
+                    return;
+                }
                 const hideLoad = showLoading('Submitting...');
                 try {
                     const payload = {
@@ -127,6 +146,5 @@
             setTimeout(initScrollAnimations, 100);
         })();
     </script>
-    <script src="js/premium.js"></script>
 </body>
 </html>

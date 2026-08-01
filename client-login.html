@@ -82,24 +82,33 @@
                         <label for="password">Password</label>
                         <span class="input-icon">🔒</span>
                         <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+                        <button type="button" id="togglePassword" class="password-toggle" aria-label="Toggle password visibility" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);font-size:1.1rem;cursor:pointer;">👁️</button>
                     </div>
-                    <div class="forgot-link"><a href="#">Forgot password?</a></div>
+                    <div class="forgot-link"><a href="#" style="color:var(--text-muted);">Forgot password?</a></div>
                     <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%; margin-top:1rem;">Sign In →</button>
                 </form>
                 <div id="msg" style="margin-top:1rem;"></div>
-                <div class="divider">or</div>
                 <div class="toggle-link">
                     <span id="toggleMode">Don't have an account? <b>Register</b></span>
                 </div>
-                <div class="terms-note">By continuing, you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a></div>
+                <div class="terms-note">By continuing, you agree to our <a href="#">Terms</a> & <a href="#">Privacy Policy</a></div>
             </div>
         </div>
     </div>
 
     <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/premium.js"></script>
     <script>
-        const API = 'api.php?action=';
+        // Password visibility toggle
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+        });
+
         let mode = 'login';
         const toggle = document.getElementById('toggleMode');
         const formTitle = document.getElementById('formTitle');
@@ -136,24 +145,31 @@
             const email    = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             if (!email || !password) { showToast('Email and password required', 'error'); return; }
+            if (mode === 'login' && !email.includes('@')) { showToast('Please enter a valid email address', 'error'); return; }
             const hideLoad = showLoading(mode === 'login' ? 'Signing in...' : 'Creating account...');
             try {
-                let response;
+                let data;
                 if (mode === 'login') {
-                    response = await fetch(API + 'client_login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email, password}) });
+                    data = await clientLogin(email, password);
                 } else {
                     const fullName = document.getElementById('fullName').value.trim();
                     const phone    = document.getElementById('phone').value.trim();
                     if (!fullName || !phone) { showToast('All fields required', 'error'); hideLoad(); return; }
-                    response = await fetch(API + 'client_register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({full_name: fullName, email, phone, password}) });
+                    data = await clientRegister(fullName, email, phone, password);
                 }
-                const data = await response.json();
                 hideLoad();
                 if (data.success) {
                     if (mode === 'login') { showToast('Welcome back!', 'success'); setTimeout(() => window.location.href = 'client-dashboard.html', 500); }
                     else { showToast('Account created! You can now login.', 'success'); toggle.click(); }
-                } else { showToast(data.message, 'error'); }
-            } catch { hideLoad(); showToast('Network error', 'error'); }
+                } else { showToast(data.message || 'An error occurred', 'error'); }
+            } catch (err) {
+                hideLoad();
+                if (err.message && err.message.includes('429')) {
+                    showToast('Too many attempts. Please wait a while before trying again.', 'error');
+                } else {
+                    showToast('Network error. Please check your connection.', 'error');
+                }
+            }
         });
     </script>
 </body>

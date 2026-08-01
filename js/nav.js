@@ -28,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <a href="contact.html">Contact</a>
             <a href="track.html">Track</a>
             <a href="client-login.html" class="btn-nav">Client Login</a>
-            <a href="admin-login.html" class="btn-nav" style="background:rgba(255,255,255,0.06);box-shadow:none;border:1px solid var(--border-subtle);">Admin</a>
             <button id="themeToggle" class="theme-toggle-btn" aria-label="Toggle theme"><span id="themeIcon"></span></button>
         </div>
         <div class="mobile-menu" id="mobileMenuBtn" aria-label="Menu">☰</div>
@@ -122,9 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="footer-col">
                     <h4>Support</h4>
                     <a href="client-login.html">Client Login</a>
-                    <a href="track.html">Track Request</a>
-                    <a href="contact.html">Submit Request</a>
-                    <a href="admin-login.html">Admin Portal</a>
+                <a href="track.html">Track Request</a>
+                <a href="contact.html">Submit Request</a>
                 </div>
                 <div class="footer-col">
                     <h4>Contact</h4>

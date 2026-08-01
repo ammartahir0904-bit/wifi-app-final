@@ -34,6 +34,9 @@ async function checkAdminSession() {
 // ----- CLIENT AUTH -----
 async function clientLogin(email, password) {
     const data = await apiCall('client_login', 'POST', { email, password });
+    if (data.success && data.csrf_token) {
+        setCsrfToken(data.csrf_token);
+    }
     return data;
 }
 
@@ -47,5 +50,8 @@ async function clientLogout() {
 
 async function checkClientSession() {
     const data = await apiCall('check_client_session', 'GET');
+    if (data.logged_in && data.csrf_token) {
+        setCsrfToken(data.csrf_token);
+    }
     return data;
 }
